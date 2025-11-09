@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Essential Lab Glassware</title>
+
+<style>
+body {
+font-family: "Poppins", sans-serif;
+margin: 0;
+background: linear-gradient(135deg, #dbe8f6, #f8fbff);
+color: #333;
+}
+
+header.topbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 16px 32px;
+background: linear-gradient(135deg, #1f4e79, #2f6f9f);
+color: white;
+box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.brand {
+font-weight: 700;
+font-size: 22px;
+letter-spacing: 1px;
+}
+
+.search input {
+padding: 8px 12px;
+border: none;
+border-radius: 6px;
+outline: none;
+width: 200px;
+}
+
+.search button {
+padding: 8px 12px;
+border: none;
+background: #17405d;
+color: white;
+border-radius: 6px;
+cursor: pointer;
+transition: background 0.3s;
+}
+
+.search button:hover {
+background: #296a9a;
+}
+
+.cart a {
+color: white;
+text-decoration: none;
+font-weight: bold;
+background: #1f4e79;
+padding: 8px 14px;
+border-radius: 6px;
+transition: background 0.3s;
+}
+
+.cart a:hover {
+background: #296a9a;
+}
+
+main.container {
+padding: 40px;
+}
+
+.grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+gap: 28px;
+}
+
+.card {
+background: rgba(255, 255, 255, 0.8);
+border-radius: 16px;
+padding: 20px;
+box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+backdrop-filter: blur(12px);
+transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+transform: translateY(-6px);
+box-shadow: 0 15px 25px rgba(0,0,0,0.15);
+}
+
+.card img {
+width: 100%;
+height: 200px;
+object-fit: cover;
+border-radius: 12px;
+margin-bottom: 14px;
+}
+
+.card h3 {
+font-size: 18px;
+color: #1f4e79;
+margin: 8px 0;
+}
+
+.card p {
+color: #666;
+font-size: 14px;
+}
+
+.price {
+font-weight: bold;
+font-size: 18px;
+color: #1f4e79;
+margin-top: 10px;
+}
+
+.actions {
+display: flex;
+justify-content: center;
+margin-top: 12px;
+}
+
+.actions button {
+background: #2f6f9f;
+color: white;
+padding: 10px 16px;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+transition: all 0.3s;
+font-weight: 500;
+letter-spacing: 0.3px;
+}
+
+.actions button:hover {
+background: #1f4e79;
+transform: scale(1.05);
+}
+
+/* CART PAGE */
+.cart-page {
+padding: 40px;
+}
+
+.cart-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+border-bottom: 1px solid #ccc;
+padding: 14px 0;
+}
+
+.cart-row img {
+width: 80px;
+height: 80px;
+object-fit: cover;
+border-radius: 6px;
+}
+
+button.checkout {
+background: #2f6f9f;
+color: white;
+border: none;
+padding: 12px 20px;
+border-radius: 8px;
+margin-top: 24px;
+cursor: pointer;
+font-size: 16px;
+transition: all 0.3s;
+}
+
+button.checkout:hover {
+background: #1f4e79;
+transform: scale(1.05);
+}
+
+@media (max-width: 600px) {
+header.topbar {
+flex-direction: column;
+align-items: flex-start;
+}
+
+.search input {
+width: 100%;
+margin-top: 8px;
+}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+<div class="brand">🧪 Essential Lab Glassware</div>
+<div class="search">
+<input id="q" placeholder="Search products..." />
+<button id="searchBtn">Search</button>
+</div>
+<div class="cart"><a href="#" id="openCart">🛒 Cart (<span id="cartCount">0</span>)</a></div>
+</header>
+
+<main class="container">
+<section id="productList" class="grid"></section>
+</main>
+
+<div id="cartPage" class="cart-page" style="display:none;">
+<a href="#" id="backToShop">← Continue shopping</a>
+<h2>Your Cart</h2>
+<div id="cart"></div>
+</div>
+
+<script>
+const products = [
+{ id: 1, name: "Beaker 100ml", type: "Beaker", volume: "100ml", price: 120, image:"data:image/jpeg;base64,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"},
+{ id: 2, name: "Flask 200ml", type: "Beaker", volume: "200ml", price: 160, image:"data:image/jpeg;base64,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" },
+{ id: 3, name: "Beaker250ml", type: "Flask", volume: "250ml", price: 200, image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnpHllvwPfThbAwcy-8gVRrkTdYaZwCOxshg&s" },
+{ id: 4, name: "Flask 500ml", type: "Flask", volume: "500ml", price: 260, image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSkEBKozcpwp4uC1QUpF0s4CWSB6lRH92wSMg&s" },
+{ id: 5, name: "Measuring Cylinder 100ml", type: "Cylinder", volume: "100ml", price: 150, image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5w5IM-1zJCiMg4K-TFf18mSSiZMmZxB9PuGw77tPZO_w7XHnazs1DUrrg-8xGV1R7_Tk&usqp=CAU" },
+{ id: 6, name: "Pipette 10ml", type: "Pipette", volume: "10ml", price: 80, image:"data:image/jpeg;base64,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" },
+{ id: 7, name: "Volumetric Flask 100ml", type: "Flask", volume: "100ml", price: 220, image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQV96A2-CnmgLO2oQ5tUfeijOJu89ky9ftKyQ&s" }
+];
+
+let cart = [];
+
+function loadProducts(q='') {
+const grid = document.getElementById('productList');
+const filtered = q ? products.filter(p => p.name.toLowerCase().includes(q.toLowerCase())) : products;
+grid.innerHTML = filtered.map(p => `
+<div class="card">
+<img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/200x200?text=No+Image'">
+<h3>${p.name}</h3>
+<p>${p.type} • ${p.volume}</p>
+<div class="price">₹${p.price}</div>
+<div class="actions">
+<button onclick="addToCart(${p.id})">Add to Cart</button>
+</div>
+</div>
+`).join('');
+}
+
+function addToCart(pid) {
+const prod = products.find(p => p.id === pid);
+const existing = cart.find(c => c.id === pid);
+if (existing) existing.qty += 1;
+else cart.push({...prod, qty:1});
+updateCartCount();
+alert(${prod.name} added to cart);
+}
+
+function updateCartCount() {
+const count = cart.reduce((a,c) => a + c.qty, 0);
+document.getElementById('cartCount').innerText = count;
+}
+
+function showCart() {
+document.querySelector('main').style.display = 'none';
+document.getElementById('cartPage').style.display = 'block';
+const cdiv = document.getElementById('cart');
+if (cart.length === 0) {
+cdiv.innerHTML = '<p>Your cart is empty.</p>';
+return;
+}
+let total = 0;
+cdiv.innerHTML = cart.map(c => {
+total += c.price * c.qty;
+return `
+<div class="cart-row">
+<img src="${c.image}" onerror="this.src='https://via.placeholder.com/80x80?text=No+Image'"/>
+<div>${c.name}</div>
+<div>Qty: ${c.qty}</div>
+<div>₹${c.price * c.qty}</div>
+</div>
+`;
+}).join('') + <h3>Total: ₹${total}</h3><button class="checkout" onclick="checkout()">Checkout</button>;
+}
+
+function checkout() {
+alert("Order placed successfully!");
+cart = [];
+updateCartCount();
+showShop();
+}
+
+function showShop() {
+document.querySelector('main').style.display = 'block';
+document.getElementById('cartPage').style.display = 'none';
+}
+
+document.getElementById('searchBtn').addEventListener('click', () => {
+loadProducts(document.getElementById('q').value);
+});
+document.getElementById('openCart').addEventListener('click', (e) => {
+e.preventDefault();
+showCart();
+});
+document.getElementById('backToShop').addEventListener('click', (e) => {
+e.preventDefault();
+showShop();
+});
+
+loadProducts();
+updateCartCount();
+</script>
+</body>
+</html>
